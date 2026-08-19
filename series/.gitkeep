@@ -1,0 +1,5 @@
+This directory holds local series folders (MKV + generated subtitles).
+It is gitignored except for this file. Copy each show here:
+
+  series/House.of.David.S01.../
+  series/Another.Show.S01.../

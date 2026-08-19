@@ -1,4 +1,4 @@
-# TRANSLATE
+# mkv-ru-subs
 
 Локальный CLI: берёт английские субтитры из MKV, переводит на русский, **вшивает русскую дорожку в тот же файл** (не отдельный `.srt` как основной результат) и ставит воспроизведение по умолчанию:
 
@@ -7,17 +7,25 @@
 
 Видео не перекодируется (`ffmpeg -c copy`). Имя MKV не меняется.
 
-## Структура сериала
+## Структура
 
-Каждый сериал — отдельная папка рядом с другими. Внутри только видео и одна служебная подпапка:
+Сериалы **не в git**. Кладём их в `series/` (папка в `.gitignore`):
 
 ```
-House.of.David.S01.../
-  *.mkv
-  subtitles/
-    *.en.srt
-    *.ru.srt
-    work/          # чекпоинты перевода, можно не трогать
+mkv-ru-subs/
+  make_ru_subs.py
+  subs/                 # код
+  glossaries/
+  series/               # локальная библиотека, не коммитится
+    House.of.David.S01.../
+      *.mkv
+      subtitles/
+        *.en.srt
+        *.ru.srt
+        work/
+    Другой.Сериал.S01.../
+      *.mkv
+      subtitles/
 ```
 
 ## Быстрый старт
@@ -41,23 +49,23 @@ cp .env.example .env   # OPENAI_API_KEY = токен прокси, не sk-proj
 
 ```bash
 # дорожки audio/subs
-.venv/bin/python make_ru_subs.py --list-tracks "папка"
+.venv/bin/python make_ru_subs.py --list-tracks "series/House.of.David.S01.1080p.AMZN.WEB-DL.H.264"
 
-# 1) перевести EN → RU (файлы появятся в папке сериала: subtitles/*.srt)
-.venv/bin/python make_ru_subs.py "папка" --glossary glossaries/house-of-david.yaml
+# 1) перевести EN → RU (файлы появятся в series/.../subtitles/)
+.venv/bin/python make_ru_subs.py "series/Имя.Сериала" --glossary glossaries/house-of-david.yaml
 
 # 2) вшить *.ru.srt в MKV без перекодирования
-.venv/bin/python make_ru_subs.py --embed-only "папка"
+.venv/bin/python make_ru_subs.py --embed-only "series/Имя.Сериала"
 
 # 3) default audio = English, default subs = Russian
-.venv/bin/python make_ru_subs.py --set-defaults "папка"
+.venv/bin/python make_ru_subs.py --set-defaults "series/Имя.Сериала"
 ```
 
 Перевод и вшивание за один проход (для нового сериала):
 
 ```bash
-.venv/bin/python make_ru_subs.py "папка" --embed --glossary glossaries/house-of-david.yaml
-.venv/bin/python make_ru_subs.py --set-defaults "папка"
+.venv/bin/python make_ru_subs.py "series/Имя.Сериала" --embed --glossary glossaries/house-of-david.yaml
+.venv/bin/python make_ru_subs.py --set-defaults "series/Имя.Сериала"
 ```
 
 Служебное:
@@ -86,7 +94,5 @@ TRANSLATION_MODEL=gpt-5.6-luna
 ## Замечания
 
 - Исходный MKV подменяется атомарно после проверки; при ошибке mux оригинал остаётся.
-- Внешние `.en.srt` / `.ru.srt` лежат в `папка-сериала/subtitles/`, не рядом с видео. Чекпоинты перевода — `subtitles/work/`. Для телевизора важна **вшитая** русская дорожка.
-- Каждый сериал — своя папка рядом с другими: `House.of.David.../`, `Другой.Сериал.../`. Артефакты не вылезают в корень проекта.
+- Внешние `.en.srt` / `.ru.srt` лежат в `series/Имя.Сериала/subtitles/`, не рядом с видео. Чекпоинты — `subtitles/work/`. Для телевизора важна **вшитая** русская дорожка.
 - Глоссарий библейских имён: `glossaries/house-of-david.yaml`. Для другого сериала — свой YAML и `--glossary`.
-# mkv-ru-subs

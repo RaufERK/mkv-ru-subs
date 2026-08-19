@@ -1,0 +1,65 @@
+series: House of David
+context: |
+  American biblical-historical series about King David, Saul, and the prophet Samuel.
+  Russian must sound natural, but use traditional Russian biblical names and terminology.
+  Do not transliterate biblical names mechanically (Jesse is Иессей, not Джесси).
+
+names:
+  David: Давид
+  Saul: Саул
+  Samuel: Самуил
+  Jesse: Иессей
+  Jonathan: Ионафан
+  Goliath: Голиаф
+  Moses: Моисей
+  Benjamin: Вениамин
+  Eliab: Елиав
+  Abinadab: Аминадав
+  Shammah: Шамма
+  Abner: Авенир
+  Michal: Мелхола
+  Mychal: Мелхола
+  Merab: Мерова
+  Kish: Кис
+  Agag: Агаг
+  Doeg: Доик
+  Joab: Иоав
+  Adriel: Адриил
+  Eshbaal: Ешбаал
+  Ishbosheth: Иш-Бошет
+  Zeruiah: Саруия
+  Ahinoam: Ахиноамь
+  Nabal: Навал
+  Abigail: Авигея
+
+terms:
+  the Lord: Господь
+  Lord: Господь
+  God: Бог
+  Philistines: филистимляне
+  Philistine: филистимлянин
+  Amalekites: амаликитяне
+  Amalekite: амаликитянин
+  Israel: Израиль
+  Israelites: израильтяне
+  Bethlehem: Вифлеем
+  Gibeah: Гива
+  Hebron: Хеврон
+  Gath: Геф
+  Ashkelon: Ашкелон
+  Ekron: Аккарон
+  ark: ковчег
+  anointed: помазанник / помазан
+  seer: прозорливец
+  prophet: пророк
+  shepherd: пастух
+  sling: праща
+  covenant: завет
+  tribe: колено
+  House of Saul: дом Саула
+  House of David: дом Давида
+
+notes:
+  - "Judah: Иуда when a person or tribe; Иудея when the land."
+  - "lord as a human title (my lord, my lord the king) is господин / государь, not Господь."
+  - "Keep narrator tone elevated; keep soldier/market speech more colloquial."
