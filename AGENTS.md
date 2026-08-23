@@ -6,10 +6,9 @@ Local Python CLI for TV/VLC playback: **Russian subtitles must live inside the M
 
 End state of each episode file, **same filename**, **no video/audio re-encode**:
 
-1. Existing video, audio, and English subtitle tracks stay in the MKV.
-2. A new subtitle track is added: `language=rus`, `title=Russian`, **default**.
-3. Default **audio** is the English original (typically `eac3` / `lang=eng`), not a Russian MVO dub.
-4. Russian MVO audio tracks may remain selectable; they must not be default.
+1. Video stays (main video only; attached cover art is dropped).
+2. **Only English original audio** remains (`lang=eng`, typically `eac3`, default). Russian MVO and other audio tracks are removed.
+3. **Only Russian subtitles** remain: `language=rus`, `title=Russian`, **default**. English / Forced / SDH / other languages are removed.
 
 Do **not** transcode H.264. Use `ffmpeg -c copy`. Do **not** create a second `*.ru.mkv` as the main output. Mux to a temp file, verify, then atomically replace the original.
 
@@ -21,8 +20,8 @@ MKV
   → extract *.en.srt
   → translate text only, keep timestamps
   → write *.ru.srt (UTF-8)
-  → mux *.ru.srt into the same MKV
-  → set default audio = English, default subs = Russian
+  → remux: video + English audio + *.ru.srt only
+  → default audio = English, default subs = Russian
 ```
 
 Whisper/ASR is out of scope unless English subtitle tracks are missing.
@@ -39,9 +38,9 @@ From repo root, venv: `.venv/bin/python`.
 .venv/bin/python make_ru_subs.py --set-defaults "FOLDER_OR_MKV"
 ```
 
-Translate + mux in one pass: `--embed`. Then still run `--set-defaults` if the file was muxed before audio-default logic existed.
+Translate + remux in one pass: `--embed`. `--set-defaults` remuxes files that already have a Russian track in the MKV (no SRT): same layout, extras stripped.
 
-`--force` overwrites existing `.ru.srt` / re-embeds. Skip work when outputs already exist unless `--force`.
+`--force` overwrites existing `.ru.srt` / re-muxes. Skip work when outputs already exist unless `--force`.
 
 Human-facing short Russian README: `README.md`.
 
@@ -79,9 +78,10 @@ Do not add extra LLM providers unless asked. Do not log secrets.
 ## Mux / defaults details
 
 - Mux temp file lives in `<series>/subtitles/<stem>.mux-tmp.mkv`, then atomically replaces the original MKV.
-- Language metadata uses the **absolute output stream index** (`-metadata:s:{N}`), not the subtitle-only index.
-- Disposition uses type-relative indexes: `-disposition:a:{i}`, `-disposition:s:{j}`.
-- After mux: verify file size ≥ ~95% of original, Russian sub exists, then `Path.replace`.
+- Map only: main video, selected English audio, Russian subtitles (from `.ru.srt` on `--embed`, or the existing Russian track on `--set-defaults`).
+- Subtitle metadata uses the subtitle stream specifier (`-metadata:s:s:0`).
+- Disposition: `-disposition:a:0 default`, `-disposition:s:0 default`.
+- After mux: verify exactly one English audio (default), one Russian sub (default), duration ≈ original, then `Path.replace`.
 - On ffmpeg failure: delete temp, leave original MKV untouched.
 
 ## Constraints

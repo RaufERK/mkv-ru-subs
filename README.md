@@ -1,9 +1,9 @@
 # mkv-ru-subs
 
-Локальный CLI: берёт английские субтитры из MKV, переводит на русский, **вшивает русскую дорожку в тот же файл** (не отдельный `.srt` как основной результат) и ставит воспроизведение по умолчанию:
+Локальный CLI: берёт английские субтитры из MKV, переводит на русский и **вшивает только русскую дорожку в тот же файл**. Лишние дорожки вырезаются, чтобы телевизор/VLC не переключались «не туда»:
 
-- аудио → **английский оригинал**
-- субтитры → **русские**
+- аудио → **только английский оригинал** (русское MVO и прочее удаляются)
+- субтитры → **только русские** (английские / Forced / SDH удаляются)
 
 Видео не перекодируется (`ffmpeg -c copy`). Имя MKV не меняется.
 
@@ -54,18 +54,23 @@ cp .env.example .env   # OPENAI_API_KEY = токен прокси, не sk-proj
 # 1) перевести EN → RU (файлы появятся в series/.../subtitles/)
 .venv/bin/python make_ru_subs.py "series/Имя.Сериала" --glossary glossaries/house-of-david.yaml
 
-# 2) вшить *.ru.srt в MKV без перекодирования
+# 2) вшить *.ru.srt как единственные субтитры, оставить только английское аудио
 .venv/bin/python make_ru_subs.py --embed-only "series/Имя.Сериала"
 
-# 3) default audio = English, default subs = Russian
+# 3) то же для файлов, где русская дорожка уже внутри MKV (без .ru.srt)
 .venv/bin/python make_ru_subs.py --set-defaults "series/Имя.Сериала"
 ```
 
-Перевод и вшивание за один проход (для нового сериала):
+Перевод и вырезание дорожек за один проход (для нового сериала):
+
+```bash
+.venv/bin/python make_ru_subs.py "series/Имя.Сериала" --embed --no-glossary
+```
+
+Для сериала со своим словарём имён:
 
 ```bash
 .venv/bin/python make_ru_subs.py "series/Имя.Сериала" --embed --glossary glossaries/house-of-david.yaml
-.venv/bin/python make_ru_subs.py --set-defaults "series/Имя.Сериала"
 ```
 
 Служебное:
@@ -76,7 +81,7 @@ cp .env.example .env   # OPENAI_API_KEY = токен прокси, не sk-proj
 .venv/bin/python make_ru_subs.py "папка" --force
 ```
 
-`--force` перезаписывает уже существующий `.ru.srt` / повторно вшивает дорожку.
+`--force` перезаписывает уже существующий `.ru.srt` / повторно делает remux.
 
 ## Окружение
 
@@ -95,4 +100,4 @@ TRANSLATION_MODEL=gpt-5.6-luna
 
 - Исходный MKV подменяется атомарно после проверки; при ошибке mux оригинал остаётся.
 - Внешние `.en.srt` / `.ru.srt` лежат в `series/Имя.Сериала/subtitles/`, не рядом с видео. Чекпоинты — `subtitles/work/`. Для телевизора важна **вшитая** русская дорожка.
-- Глоссарий библейских имён: `glossaries/house-of-david.yaml`. Для другого сериала — свой YAML и `--glossary`.
+- Глоссарий библейских имён: `glossaries/house-of-david.yaml`. Для другого сериала — свой YAML или `--no-glossary`.

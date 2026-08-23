@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             result = process_mkv(mkv_path, config, glossary, provider)
             print(result)
             if args.embed and not config.extract_only:
-                print("[embed] Adding Russian subtitle track...")
+                print("[embed] Keeping only English audio + Russian subtitles...")
                 print(embed_russian_subtitles(mkv_path, force=args.force))
         except KeyboardInterrupt:
             print("\nInterrupted.", file=sys.stderr)
@@ -130,17 +130,17 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--embed",
         action="store_true",
-        help="After translation, mux .ru.srt into the MKV without re-encoding",
+        help="After translation, keep only English audio + Russian subs in the MKV",
     )
     parser.add_argument(
         "--embed-only",
         action="store_true",
-        help="Only mux existing .ru.srt into MKV files (no translation)",
+        help="Mux existing .ru.srt; drop other audio and subtitle tracks",
     )
     parser.add_argument(
         "--set-defaults",
         action="store_true",
-        help="Set default English audio and default Russian subtitles without re-encoding",
+        help="Keep only English audio and Russian subtitles already in the MKV",
     )
     parser.add_argument("--list-tracks", action="store_true", help="Show subtitle streams and exit")
     parser.add_argument("--limit-cues", type=int, help="Translate only the first N cues (debug)")

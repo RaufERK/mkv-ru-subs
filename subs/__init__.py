@@ -59,6 +59,25 @@ class AudioStream:
         return self.language.lower() in {"rus", "ru", "russian"}
 
 
+_IMAGE_CODECS = {"mjpeg", "png", "bmp", "gif", "webp"}
+
+
+@dataclass
+class VideoStream:
+    index: int
+    codec_name: str
+    language: str
+    title: str
+    default: bool
+    attached_pic: bool
+
+    @property
+    def is_main(self) -> bool:
+        if self.attached_pic:
+            return False
+        return self.codec_name.lower() not in _IMAGE_CODECS
+
+
 @dataclass
 class Cue:
     cue_id: int
